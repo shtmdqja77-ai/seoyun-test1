@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>서윤이의 교대 합격 테스트</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: #F1EFE8;
+    color: #2C2C2A;
+    display: flex;
+    justify-content: center;
+    padding: 40px 16px;
+  }
+  .wrap { max-width: 480px; width: 100%; }
+  .card {
+    background: #FFFFFF;
+    border: 1px solid #E4E2D9;
+    border-radius: 16px;
+    padding: 40px 28px;
+    text-align: center;
+  }
+  h1 { font-size: 24px; font-weight: 600; margin: 0 0 6px; }
+  .eyebrow { font-size: 13px; color: #5F5E5A; letter-spacing: 1px; margin: 0 0 8px; }
+  .sub { font-size: 14px; color: #5F5E5A; margin: 0 0 24px; }
+  .badge {
+    width: 64px; height: 64px; margin: 0 auto 24px;
+    border-radius: 50%; background: #E6F1FB;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+  button {
+    width: 100%; height: 46px; font-size: 15px; font-weight: 600;
+    border-radius: 10px; border: none; cursor: pointer;
+    background: #185FA5; color: #fff;
+  }
+  button:active { transform: scale(0.98); }
+  .opt-btn {
+    background: #fff; color: #2C2C2A; border: 1px solid #D3D1C7;
+    text-align: left; padding: 12px 14px; height: auto; font-weight: 400;
+    margin-bottom: 8px;
+  }
+  .opt-btn.correct { background: #EAF3DE; border-color: #639922; color: #27500A; }
+  .opt-btn.wrong { background: #FCEBEB; border-color: #E24B4A; color: #791F1F; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 13px; color: #5F5E5A; }
+  .row b { color: #2C2C2A; }
+  .progress { background: #EDEBE2; border-radius: 4px; height: 4px; margin-bottom: 20px; overflow: hidden; }
+  .progress-bar { background: #185FA5; height: 100%; width: 10%; transition: width 0.3s; }
+  .q-text { font-size: 17px; font-weight: 600; margin: 0 0 16px; line-height: 1.5; text-align: left; }
+  .score-big { font-size: 34px; font-weight: 700; margin: 0 0 4px; }
+  .result-label { font-size: 13px; color: #5F5E5A; margin: 0 0 8px; }
+  .divider { border-top: 1px solid #E4E2D9; margin: 20px 0; padding-top: 20px; }
+  .univ { font-size: 24px; font-weight: 700; color: #185FA5; margin: 0 0 16px; }
+  .msg { font-size: 14px; color: #5F5E5A; margin: 0; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="screen-cover" class="card">
+    <p class="eyebrow">2026 교직 적성 실전 N제</p>
+    <h1>서윤이의 교대 합격 테스트</h1>
+    <p class="sub">교육학 · 교직 상식 10제</p>
+    <div class="badge">🎓</div>
+    <p class="sub">10문제를 모두 풀면 점수에 맞는 교육대학교가 공개됩니다<br>문제와 선택지 순서는 풀 때마다 랜덤이에요</p>
+    <button id="start-btn">시작하기</button>
+  </div>
+
+  <div id="screen-quiz" class="card hidden" style="text-align:left;">
+    <div class="row">
+      <span><span id="q-num">1</span> / 10</span>
+      <span>맞은 개수: <b id="score-live">0</b></span>
+    </div>
+    <div class="progress"><div id="progress-bar" class="progress-bar"></div></div>
+    <p id="q-text" class="q-text"></p>
+    <div id="q-options"></div>
+  </div>
+
+  <div id="screen-result" class="card hidden">
+    <p class="result-label">채점 결과</p>
+    <p class="score-big"><span id="final-score">0</span> / 10</p>
+    <div class="divider">
+      <p class="result-label">서윤이의 합격 대학교는</p>
+      <p id="result-univ" class="univ"></p>
+      <p id="result-msg" class="msg"></p>
+    </div>
+    <button id="retry-btn" style="margin-top:24px;">다시 도전하기</button>
+  </div>
+
+</div>
+
+<script>
+const baseQuestions = [
+  {q:"피아제의 인지발달이론에서 상징적 사고가 발달하지만 아직 논리적 조작은 어려운 단계는?", opts:["감각운동기","전조작기","구체적 조작기","형식적 조작기"], answer:"전조작기"},
+  {q:"우리나라 교육기본법에 명시된 교육의 최고 이념은?", opts:["실사구시","위민애민","홍익인간","자유민주"], answer:"홍익인간"},
+  {q:"우리나라 초등학교 정규 교육과정은 몇 학년까지인가?", opts:["4학년","5학년","6학년","7학년"], answer:"6학년"},
+  {q:"비고츠키 이론에서 혼자서는 못 하지만 도움을 받으면 해결 가능한 영역을 뜻하는 용어는?", opts:["근접발달영역","평형화","도식","스캐폴딩"], answer:"근접발달영역"},
+  {q:"형성평가의 목적으로 가장 적절한 것은?", opts:["서열화를 위한 자료","학습 과정 중 피드백 제공","대학 입학 자료","졸업 자격 판단"], answer:"학습 과정 중 피드백 제공"},
+  {q:"우리나라에서 초등교사 양성을 목적으로 하는 대학은?", opts:["사범대학","교육대학교","전문대학","일반 종합대학교"], answer:"교육대학교"},
+  {q:"매슬로우의 욕구위계이론에서 가장 높은 단계의 욕구는?", opts:["안전 욕구","소속 욕구","존중 욕구","자아실현 욕구"], answer:"자아실현 욕구"},
+  {q:"다음 중 학습자 중심 교육을 강조한 학자는?", opts:["존 듀이","스키너","파블로프","손다이크"], answer:"존 듀이"},
+  {q:"국공립 초등학교 교사가 되려면 응시해야 하는 시험은?", opts:["변리사 시험","교원임용시험","공인중개사 시험","행정고시"], answer:"교원임용시험"},
+  {q:"다음 중 초등교육의 특징으로 가장 거리가 먼 것은?", opts:["담임교사제 중심 운영","전인교육 지향","통합교과 운영","교과전담제만 운영"], answer:"교과전담제만 운영"}
+];
+
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+let questions = [];
+let current = 0, score = 0, answered = false;
+
+function buildQuestions(){
+  questions = shuffle(baseQuestions).map(item => {
+    const opts = shuffle(item.opts);
+    return { q: item.q, opts, answerIdx: opts.indexOf(item.answer) };
+  });
+}
+
+function showScreen(id){
+  ['screen-cover','screen-quiz','screen-result'].forEach(s=>{
+    document.getElementById(s).classList.toggle('hidden', s !== id);
+  });
+}
+
+function renderQuestion(){
+  answered = false;
+  const item = questions[current];
+  document.getElementById('q-num').textContent = current+1;
+  document.getElementById('score-live').textContent = score;
+  document.getElementById('progress-bar').style.width = ((current+1)/10*100)+'%';
+  document.getElementById('q-text').textContent = item.q;
+  const optsEl = document.getElementById('q-options');
+  optsEl.innerHTML = '';
+  item.opts.forEach((opt, i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', ()=> selectAnswer(i, btn));
+    optsEl.appendChild(btn);
+  });
+}
+
+function selectAnswer(i, btn){
+  if(answered) return;
+  answered = true;
+  const item = questions[current];
+  const correct = i === item.answerIdx;
+  if(correct) score++;
+  const allBtns = document.getElementById('q-options').querySelectorAll('button');
+  allBtns.forEach((b, idx)=>{
+    if(idx === item.answerIdx) b.classList.add('correct');
+    else if(idx === i && !correct) b.classList.add('wrong');
+  });
+  document.getElementById('score-live').textContent = score;
+  setTimeout(()=>{
+    current++;
+    if(current < questions.length){
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }, 700);
+}
+
+function showResult(){
+  document.getElementById('final-score').textContent = score;
+  let univ, msg;
+  if(score >= 9){
+    univ = '서울교육대학교';
+    msg = '교직 상식 만렙! 서윤이라면 서울교대도 문제없어요.';
+  } else if(score >= 7){
+    univ = '경인교육대학교';
+    msg = '탄탄한 기본기! 조금만 더 다지면 최상위권도 노려볼 만해요.';
+  } else if(score >= 5){
+    univ = '춘천교육대학교';
+    msg = '기본은 잡혀있어요. 개념 정리를 조금 더 해보면 좋겠어요.';
+  } else if(score >= 3){
+    univ = '전주교육대학교';
+    msg = '교직 상식을 조금 더 채워야 해요. 그래도 시작이 반이에요!';
+  } else {
+    univ = '재도전 필요';
+    msg = '아직 갈 길이 멀지만, 서윤이는 할 수 있어요. 다시 도전해봐요!';
+  }
+  document.getElementById('result-univ').textContent = univ;
+  document.getElementById('result-msg').textContent = msg;
+  showScreen('screen-result');
+}
+
+document.getElementById('start-btn').addEventListener('click', ()=>{
+  buildQuestions();
+  showScreen('screen-quiz');
+  renderQuestion();
+});
+
+document.getElementById('retry-btn').addEventListener('click', ()=>{
+  current = 0; score = 0;
+  showScreen('screen-cover');
+});
+</script>
+</body>
+</html>
